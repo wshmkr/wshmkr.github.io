@@ -13,6 +13,7 @@
 	<style>
 		:root {
 			--ink: #03040a;
+			--ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 			--mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
 			/* Astral Terminal — dark app palette */
@@ -23,32 +24,32 @@
 			--text-sec: #d4d2c9;
 			--text-dim: #9d9b91;
 			--divider: #3a3937;
-			--accent: #0078d4;
-			--warning: #d4a72c;
 			--error: #c42b1c;
+			--accent: #8b5cf6;
+			--accent-light: #a78bfa;
+			--action-hover: rgba(250, 249, 245, .06);
+			--action-selected: rgba(250, 249, 245, .10);
+			--subtle-divider: rgba(250, 249, 245, .10);
 
-			/* One Half Dark — terminal theme */
-			--term-bg: #282c34;
-			--term-fg: #dcdfe4;
-			--term-cursor: #a3b8ef;
-			--t-cyan: #56b6c2;
-			--t-green: #98c379;
-			--t-yellow: #e5c07b;
-			--t-blue: #61afef;
-			--t-magenta: #c678dd;
-			--t-red: #e06c75;
-			--t-dim: #7e8593;
+			/* Dracula — terminal theme */
+			--term-bg: #282a36;
+			--term-fg: #f8f8f2;
+			--term-cursor: #f8f8f2;
+			--t-cyan: #8be9fd;
+			--t-green: #50fa7b;
+			--t-yellow: #f1fa8c;
+			--t-blue: #bd93f9;
+			--t-magenta: #ff79c6;
+			--t-red: #ff5555;
+			--t-dim: #6272a4;
 		}
 
 		* { box-sizing: border-box; }
 
 		html, body {
-			margin: 0;
-			height: 100%;
-			background: var(--ink);
-			color: var(--text-pri);
-			font-family: var(--mono);
-			overflow: hidden;
+			margin: 0; height: 100%;
+			background: var(--ink); color: var(--text-pri);
+			font-family: var(--ui); overflow: hidden;
 			-webkit-font-smoothing: antialiased;
 		}
 
@@ -68,117 +69,142 @@
 			display: grid; place-content: center; padding: clamp(12px, 3.5vw, 40px);
 		}
 
-		/* ---- Astral Terminal window ---- */
+		.icon { fill: currentColor; display: block; }
+		.i16 { width: 16px; height: 16px; }
+		.i14 { width: 14px; height: 14px; }
+
+		/* ---- Window ---- */
 		.window {
-			width: min(960px, 95vw); height: min(82vh, 608px); min-height: 380px;
+			width: min(980px, 95vw); height: min(82vh, 620px); min-height: 380px;
 			display: flex; flex-direction: column; overflow: hidden;
-			background: var(--paper); border: 1px solid rgba(255, 255, 255, .07); border-radius: 11px;
+			background: var(--app-bg); border: 1px solid rgba(255, 255, 255, .06); border-radius: 11px;
 			box-shadow:
 				0 44px 100px -34px rgba(0, 0, 0, .82),
-				0 0 150px -52px rgba(80, 130, 255, .42),
+				0 0 150px -52px rgba(139, 92, 246, .40),
 				inset 0 1px 0 rgba(255, 255, 255, .04);
 			opacity: 0; transform: translateY(18px) scale(.992);
 			animation: rise 1s .12s cubic-bezier(.2, .7, .2, 1) forwards;
 		}
 		@keyframes rise { to { opacity: 1; transform: none; } }
 
+		/* ---- Title bar (40px) ---- */
 		.titlebar {
-			flex: 0 0 36px; display: flex; align-items: center; position: relative;
-			background: var(--titlebar); border-bottom: 1px solid var(--divider);
+			flex: 0 0 40px; display: flex; align-items: center; position: relative;
+			background: var(--titlebar); border-bottom: 1px solid var(--divider); user-select: none;
 		}
-		.titlebar .appicon { width: 16px; height: 16px; margin: 0 9px 0 11px; border-radius: 3px; }
-		.titlebar .title {
+		.appicon { width: 20px; height: 20px; margin: 0 12px; border-radius: 3px; flex-shrink: 0; }
+		.title {
 			position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-			font-size: 12px; color: var(--text-sec); pointer-events: none; letter-spacing: .01em;
+			font-size: 13px; color: var(--text-pri); pointer-events: none; padding: 0 140px;
+			overflow: hidden; white-space: nowrap;
 		}
-		.titlebar .title .dim { color: var(--text-dim); }
-		.win-ctrls { margin-left: auto; display: flex; height: 100%; }
+		.title b { font-weight: 600; }
+		.title .dim { font-weight: 400; }
+		.win-ctrls { margin-left: auto; display: flex; height: 100%; z-index: 1; }
 		.win-ctrls button {
-			width: 45px; height: 100%; border: 0; background: transparent; color: var(--text-dim);
-			display: grid; place-items: center; cursor: default; transition: background .12s, color .12s;
+			width: 46px; height: 100%; border: 0; background: transparent; color: var(--text-sec);
+			display: grid; place-items: center; cursor: default; transition: background .1s, color .1s;
 		}
-		.win-ctrls button:hover { background: rgba(250, 249, 245, .06); color: var(--text-sec); }
+		.win-ctrls button:hover { background: var(--action-hover); }
 		.win-ctrls button.close:hover { background: var(--error); color: #fff; }
-		.win-ctrls svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.1; fill: none; }
 
 		.body { flex: 1; display: flex; min-height: 0; }
 
-		/* sidebar */
+		/* ---- Sidebar (220px) ---- */
 		.sidebar {
-			flex: 0 0 210px; width: 210px; display: flex; flex-direction: column; min-height: 0;
-			background: var(--app-bg); border-right: 1px solid var(--divider);
+			flex: 0 0 220px; width: 220px; display: flex; flex-direction: column; min-height: 0;
+			background: var(--paper); border-right: 1px solid var(--divider);
 		}
-		.sb-head { display: flex; align-items: center; gap: 8px; padding: 13px 12px 9px; }
-		.sb-head .lbl { flex: 1; font-size: 10.5px; letter-spacing: .17em; color: var(--text-dim); }
-		.sb-ico { position: relative; width: 16px; height: 16px; color: var(--text-dim); cursor: default; }
-		.sb-ico svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.2; fill: none; }
-		.sb-ico:hover { color: var(--text-sec); }
+		.sb-head {
+			display: flex; align-items: center; justify-content: space-between;
+			padding-left: 12px; padding-right: 4px; min-height: 40px;
+			border-bottom: 1px solid var(--subtle-divider);
+		}
+		.sb-head .lbl {
+			font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+			color: var(--text-dim);
+		}
+		.sb-actions { display: flex; align-items: center; }
+		.icobtn {
+			display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 4px;
+			color: var(--text-dim); background: transparent; border: 0; cursor: default; position: relative;
+			transition: background .1s, color .1s;
+		}
+		.icobtn:hover { background: var(--action-hover); color: var(--text-sec); }
 		.badge {
-			position: absolute; top: -5px; right: -5px; min-width: 13px; height: 13px; padding: 0 3px;
-			border-radius: 7px; background: var(--error); color: #fff; font-size: 9px; font-weight: 700;
-			display: grid; place-items: center; line-height: 1; border: 1.5px solid var(--app-bg);
+			position: absolute; top: 1px; right: 0; min-width: 15px; height: 15px; padding: 0 4px;
+			border-radius: 8px; background: var(--accent); color: var(--paper); font-size: 9px; font-weight: 700;
+			display: grid; place-items: center; line-height: 1; border: 1.5px solid var(--paper);
 		}
-		.sb-list { flex: 1; padding: 2px 7px; overflow: hidden; }
-		.ws { padding: 6px 6px 7px; border-radius: 7px; margin-bottom: 1px; }
-		.ws.sel { background: rgba(250, 249, 245, .06); }
+		.sb-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+		.sb-list::-webkit-scrollbar { display: none; }
+		.ws { display: flex; flex-direction: column; padding: 12px 16px; min-height: 36px; position: relative; cursor: pointer; }
+		.ws.sel { background: var(--action-selected); }
+		.ws:not(.sel):hover { background: var(--action-hover); }
+		.ws.div::after {
+			content: ""; position: absolute; left: 5%; right: 5%; bottom: -1px; height: 1px;
+			background: var(--subtle-divider);
+		}
 		.ws-name {
-			display: block; width: 100%; text-align: left; border: 0; background: transparent;
-			font-family: inherit; font-size: 12px; color: var(--text-sec); cursor: pointer; padding: 2px;
+			display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: transparent;
+			font-family: inherit; font-size: 14px; font-weight: 500; color: var(--text-sec);
+			cursor: pointer; padding: 0; text-align: left;
 		}
 		.ws.sel .ws-name { color: var(--text-pri); }
-		.ws-name:hover { color: var(--text-pri); }
-		.item {
-			display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0;
-			background: transparent; font-family: inherit; font-size: 12px; color: var(--text-dim);
-			cursor: pointer; padding: 4px 6px; margin: 1px 0; border-radius: 5px;
+		.dot8 { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+		.ws-name-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.surface {
+			display: block; width: 100%; border: 0; background: transparent; font-family: inherit;
+			font-size: 10.8px; line-height: 1.5; text-align: left; cursor: pointer; padding: 0;
+			color: var(--text-dim); opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 		}
-		.item:hover { background: rgba(250, 249, 245, .045); color: var(--text-sec); }
-		.item.cur { background: rgba(250, 249, 245, .08); color: var(--text-pri); }
-		.item .it-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-		.mk { color: var(--warning); }
-		.mk.idle { color: #57564f; }
-		.ws .path { font-size: 11px; color: #6c6b66; padding: 3px 0 1px 8px; }
+		.surface:hover { color: var(--text-pri); opacity: 1; }
+		.surface.unread { color: var(--accent); opacity: 1; }
+		.surface.unread:hover { color: var(--accent-light); }
 		.sb-new {
-			display: flex; align-items: center; gap: 8px; padding: 11px 15px;
-			font-size: 12px; color: var(--text-dim); border-top: 1px solid var(--divider);
+			display: flex; align-items: center; gap: 6px; padding: 14px 16px; min-height: 36px;
+			border-top: 1px solid var(--subtle-divider); color: var(--text-dim);
+			font-size: 14px; font-weight: 500; user-select: none; cursor: default;
 		}
-		.sb-new svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 1.3; fill: none; }
+		.sb-new:hover { background: var(--action-hover); color: var(--text-pri); }
 
-		/* panes */
-		.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-		.pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-		.pane.bottom { flex: 0 0 35%; border-top: 1px solid var(--divider); }
-		.tabbar {
-			flex: 0 0 33px; display: flex; align-items: stretch; padding-left: 3px;
-			background: var(--paper); border-bottom: 1px solid var(--divider);
-		}
-		.tabs { display: flex; height: 100%; min-width: 0; }
+		/* ---- Panes ---- */
+		.pane-area { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; background: var(--divider); min-height: 0; }
+		.pane { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--paper); }
+		.tabbar { flex: 0 0 40px; height: 40px; display: flex; align-items: flex-end; background: var(--paper); overflow: hidden; }
+		.tab-scroller { display: flex; align-items: flex-end; padding-left: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 		.tab {
-			display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px; max-width: 200px;
-			border: 0; border-bottom: 2px solid transparent; background: transparent; cursor: pointer;
-			font-family: inherit; font-size: 12px; color: var(--text-dim);
+			display: flex; align-items: center; gap: 6px; min-width: 80px; max-width: 200px;
+			padding: 6px 10px; border: 0; border-radius: 8px 8px 0 0; background: transparent;
+			color: var(--text-sec); font-family: inherit; font-size: 13px; cursor: pointer; position: relative;
 		}
-		.tab:hover { color: var(--text-sec); }
-		.tab.active { color: var(--text-pri); border-bottom-color: var(--accent); }
-		.tab .t-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-		.tab .mk { font-size: 11px; }
-		.tab .x { display: inline-grid; place-items: center; color: var(--text-dim); opacity: .65; }
-		.tab .x svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.2; fill: none; }
-		.tab .x:hover { opacity: 1; }
-		.tab-add { display: grid; place-items: center; width: 26px; color: var(--text-dim); flex: 0 0 auto; }
-		.tab-add svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.3; fill: none; }
-		.pane-ctrls { margin-left: auto; display: flex; align-items: center; padding-right: 6px; flex: 0 0 auto; }
-		.ctl { width: 25px; height: 25px; display: grid; place-items: center; color: var(--text-dim); border-radius: 4px; }
-		.ctl:hover { background: rgba(250, 249, 245, .06); color: var(--text-sec); }
-		.ctl svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+		.tab:not(.active):hover { background: var(--action-hover); }
+		.tab.active { background: var(--term-bg); color: var(--term-fg); }
+		.tab.div::after {
+			content: ""; position: absolute; right: 0; top: 25%; height: 50%; width: 1px;
+			background: var(--subtle-divider);
+		}
+		.tab .t-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+		.t-close {
+			display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px;
+			color: inherit; opacity: 0; flex-shrink: 0;
+		}
+		.tab.active .t-close { opacity: 1; }
+		.tab:hover .t-close { opacity: 1; }
+		.t-close:hover { background: var(--error); color: #fff; }
+		.tab-add { margin: 0 4px; align-self: center; flex-shrink: 0; }
+		.tab-spacer { flex: 1 0 auto; }
+		.tab-actions { display: flex; align-items: center; gap: 2px; padding: 0 4px; flex-shrink: 0; align-self: center; }
 
 		.term {
-			flex: 1; min-height: 0; overflow: hidden; margin: 0;
-			background: var(--term-bg); color: var(--term-fg);
-			padding: 13px 16px 4px; font-size: 13px; line-height: 1.5;
+			flex: 1; min-height: 0; overflow: hidden; margin: 0; background: var(--term-bg); color: var(--term-fg);
+			font-family: var(--mono); font-size: 13px; line-height: 1.5; padding: 12px 14px 4px;
 			white-space: pre-wrap; word-break: break-word;
 		}
-		.pane-foot { background: var(--term-bg); color: #5d646f; font-size: 12px; padding: 4px 16px 11px; }
+		.pane-foot { background: var(--term-bg); color: var(--t-dim); font-family: var(--mono); font-size: 12px; padding: 2px 14px 10px; }
+
+		.c-fg { color: var(--term-fg); }
 		.c-cyan { color: var(--t-cyan); }
 		.c-green { color: var(--t-green); }
 		.c-yellow { color: var(--t-yellow); }
@@ -186,24 +212,22 @@
 		.c-magenta { color: var(--t-magenta); }
 		.c-red { color: var(--t-red); }
 		.c-dim { color: var(--t-dim); }
-		.prompt { color: #8089a0; }
+		.prompt { color: var(--t-dim); }
 		a.tl { color: var(--t-cyan); text-decoration: none; }
 		a.tl:hover { text-decoration: underline; }
 		.cursor {
-			display: inline-block; width: 8px; height: 1.05em; vertical-align: text-bottom;
+			display: inline-block; width: .55em; height: 1em; vertical-align: text-bottom; margin-left: 1px;
 			background: var(--term-cursor); animation: blink 1.1s steps(1) infinite;
 		}
 		@keyframes blink { 50% { opacity: 0; } }
 
-		@media (max-width: 820px) {
+		@media (max-width: 840px) {
 			.sidebar { display: none; }
-			.window { height: min(80vh, 560px); }
+			.window { height: min(80vh, 580px); }
 		}
 		@media (max-width: 560px) {
-			.pane.bottom { display: none !important; }
+			.win-ctrls button { width: 40px; }
 			.term { font-size: 12px; }
-			.win-ctrls button { width: 38px; }
-			.titlebar .title { font-size: 11px; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			.window { animation: none; opacity: 1; transform: none; }
@@ -213,6 +237,18 @@
 </head>
 
 <body>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<symbol id="ic-min" viewBox="0 0 16 16"><path d="M14 8v1H3V8h11z" /></symbol>
+		<symbol id="ic-max" viewBox="0 0 16 16"><path d="M3 3v10h10V3H3zm9 9H4V4h8v8z" /></symbol>
+		<symbol id="ic-cclose" viewBox="0 0 16 16"><path d="M7.116 8l-4.558 4.558.884.884L8 8.884l4.558 4.558.884-.884L8.884 8l4.558-4.558-.884-.884L8 7.116 3.442 2.558l-.884.884L7.116 8z" /></symbol>
+		<symbol id="ic-bell" viewBox="0 0 16 16"><path d="M13.377 10.573a7.63 7.63 0 0 1-.383-2.38V6.195a5.115 5.115 0 0 0-1.268-3.446 5.138 5.138 0 0 0-3.242-1.722c-.694-.072-1.4 0-2.07.227-.67.215-1.28.574-1.794 1.053a4.923 4.923 0 0 0-1.208 1.675 5.067 5.067 0 0 0-.431 2.022v2.2a7.61 7.61 0 0 1-.383 2.37L2 12.343l.479.658h3.505c0 .526.215 1.04.586 1.412.37.37.885.586 1.412.586.526 0 1.04-.215 1.411-.586s.587-.886.587-1.412h3.505l.478-.658-.586-1.77zm-4.69 3.147a.997.997 0 0 1-.705.299.997.997 0 0 1-.706-.3.997.997 0 0 1-.3-.705h1.999a.939.939 0 0 1-.287.706zm-5.515-1.71l.371-1.114a8.633 8.633 0 0 0 .443-2.691V6.004c0-.563.12-1.113.347-1.616.227-.514.55-.969.969-1.34.419-.382.91-.67 1.436-.837.538-.18 1.1-.24 1.65-.18a4.147 4.147 0 0 1 2.597 1.4 4.133 4.133 0 0 1 1.004 2.776v2.01c0 .909.144 1.818.443 2.691l.371 1.113h-9.63v-.012z" /></symbol>
+		<symbol id="ic-gear" viewBox="0 0 16 16"><path d="M9.1 4.4L8.6 2H7.4l-.5 2.4-.7.3-2-1.3-.9.8 1.3 2-.2.7-2.4.5v1.2l2.4.5.3.8-1.3 2 .8.8 2-1.3.8.3.4 2.3h1.2l.5-2.4.8-.3 2 1.3.8-.8-1.3-2 .3-.8 2.3-.4V7.4l-2.4-.5-.3-.8 1.3-2-.8-.8-2 1.3-.7-.2zM9.4 1l.5 2.4L12 2.1l2 2-1.4 2.1 2.4.4v2.8l-2.4.5L14 12l-2 2-2.1-1.4-.5 2.4H6.6l-.5-2.4L4 13.9l-2-2 1.4-2.1L1 9.4V6.6l2.4-.5L2.1 4l2-2 2.1 1.4.4-2.4h2.8zm.6 7c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zM8 9c.6 0 1-.4 1-1s-.4-1-1-1-1 .4-1 1 .4 1 1 1z" /></symbol>
+		<symbol id="ic-add" viewBox="0 0 16 16"><path d="M14 7v1H8v6H7V8H1V7h6V1h1v6h6z" /></symbol>
+		<symbol id="ic-x" viewBox="0 0 16 16"><path d="M8 8.707l3.646 3.647.708-.707L8.707 8l3.647-3.646-.707-.708L8 7.293 4.354 3.646l-.707.708L7.293 8l-3.646 3.646.707.708L8 8.707z" /></symbol>
+		<symbol id="ic-splith" viewBox="0 0 16 16"><path d="M14 2H3L2 3V14L3 15H14L15 14V3L14 2ZM8 14H3V3H8V14ZM14 14H9V3H14V14Z" /></symbol>
+		<symbol id="ic-splitv" viewBox="0 0 16 16"><path d="M14 2H3L2 3V14L3 15H14L15 14V3L14 2ZM14 14H3V9H14V14ZM14 8H3V3H14V8Z" /></symbol>
+	</svg>
+
 	<div id="stage" aria-hidden="true">
 		<div class="layer base"></div>
 		<canvas id="field"></canvas>
@@ -230,295 +266,294 @@
 					<line x1="18" y1="27.5" x2="48" y2="27.5" stroke="#999" stroke-width="3"/>
 					<line x1="18" y1="13" x2="18" y2="42" stroke="#ccc" stroke-width="3"/>
 				</svg>
-				<div class="title"><span id="wsTitle">wshm.kr</span>&nbsp;<span class="dim">· astral</span></div>
+				<div class="title"><b id="wsTitle">wshm.kr</b><span class="dim">&nbsp;· astral</span></div>
 				<div class="win-ctrls" aria-hidden="true">
-					<button tabindex="-1"><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
-					<button tabindex="-1"><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" /></svg></button>
-					<button class="close" tabindex="-1"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" /></svg></button>
+					<button tabindex="-1"><svg class="icon i16"><use href="#ic-min" /></svg></button>
+					<button tabindex="-1"><svg class="icon i16"><use href="#ic-max" /></svg></button>
+					<button class="close" tabindex="-1"><svg class="icon i16"><use href="#ic-cclose" /></svg></button>
 				</div>
 			</div>
 
 			<div class="body">
 				<aside class="sidebar">
 					<div class="sb-head">
-						<span class="lbl">WORKSPACES</span>
-						<span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2a3 3 0 0 0-3 3c0 3.5-1.2 4.4-1.2 4.4h8.4S11 8.5 11 5a3 3 0 0 0-3-3z" /><path d="M6.6 12a1.4 1.4 0 0 0 2.8 0" /></svg><span class="badge">2</span></span>
-						<span class="sb-ico" aria-hidden="true"><svg viewBox="0 0 16 16" stroke="none"><path fill="currentColor" d="M8 6.4A1.6 1.6 0 1 0 8 9.6 1.6 1.6 0 0 0 8 6.4zM13 8c0-.3 0-.6-.1-.9l1.1-.8-1-1.7-1.3.5c-.4-.4-.9-.6-1.4-.8L10 2.8H8l-.3 1.5c-.5.2-1 .4-1.4.8L5 4.6l-1 1.7 1.1.8c0 .3-.1.6-.1.9s0 .6.1.9l-1.1.8 1 1.7 1.3-.5c.4.4.9.6 1.4.8l.3 1.5h2l.3-1.5c.5-.2 1-.4 1.4-.8l1.3.5 1-1.7-1.1-.8c.1-.3.1-.6.1-.9z" /></svg></span>
+						<span class="lbl">Workspaces</span>
+						<span class="sb-actions" aria-hidden="true">
+							<span class="icobtn"><svg class="icon i16"><use href="#ic-bell" /></svg><span class="badge" id="bellBadge">2</span></span>
+							<span class="icobtn"><svg class="icon i16"><use href="#ic-gear" /></svg></span>
+						</span>
 					</div>
 					<div class="sb-list" id="sbList"></div>
-					<div class="sb-new" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg> New Workspace</div>
+					<div class="sb-new" aria-hidden="true"><svg class="icon i14"><use href="#ic-add" /></svg> New Workspace</div>
 				</aside>
 
-				<div class="main">
-					<div class="pane">
-						<div class="tabbar">
-							<div class="tabs" id="mainTabs"></div>
-							<div class="tab-add" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" /></svg></div>
-							<div class="pane-ctrls" aria-hidden="true">
-								<span class="ctl"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" /><rect x="9" y="3" width="5" height="10" /></svg></span>
-								<span class="ctl"><svg viewBox="0 0 16 16"><path d="M3 11h10" /></svg></span>
-								<span class="ctl"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></svg></span>
-							</div>
-						</div>
-						<pre class="term" id="mainTerm"></pre>
-						<div class="pane-foot" id="mainFoot"></div>
-					</div>
-
-					<div class="pane bottom" id="bottomPane">
-						<div class="tabbar">
-							<div class="tabs" id="bottomTabs"></div>
-							<div class="tab-add" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" /></svg></div>
-							<div class="pane-ctrls" aria-hidden="true">
-								<span class="ctl"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" /><rect x="9" y="3" width="5" height="10" /></svg></span>
-								<span class="ctl"><svg viewBox="0 0 16 16"><path d="M3 11h10" /></svg></span>
-								<span class="ctl"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></svg></span>
-							</div>
-						</div>
-						<pre class="term" id="bottomTerm"></pre>
-					</div>
-				</div>
+				<div class="pane-area" id="paneArea"></div>
 			</div>
 		</section>
 	</main>
 
 	<script>
 		/* ============ Astral Terminal info card (interactive) ============ */
-		const CURSOR = '<span class="cursor"></span>';
-		const X_SVG = '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+		const CUR = '<span class="cursor"></span>';
 		const lines = (...l) => l.join("\n");
+		const shell = (path, body) => lines(
+			`<span class="c-green">starlights@astral</span><span class="c-fg">:</span><span class="c-blue">${path}</span><span class="c-fg">$</span> ls`,
+			body,
+			`<span class="c-green">starlights@astral</span><span class="c-fg">:</span><span class="c-blue">${path}</span><span class="c-fg">$</span> ` + CUR);
 
 		const WORKSPACES = [
 			{
-				id: "wshm", name: "wshm.kr", path: "~/wshmkr.github.io",
-				bottom: {
-					label: "wshm.kr: git log", body: lines(
-						'<span class="c-yellow">commit 7e4a9c1b3f8a</span> <span class="c-cyan">(HEAD -&gt; main, origin/main)</span>',
-						'Author: starlights &lt;starlights@wshm.kr&gt;',
-						'Date:   Sun Jun 8 16:20:04 2026 -0400',
-						'',
-						'    feat: blank-slate wshm.kr with animated space background',
-						'',
-						'    Meteor starfield over deep space, with this terminal',
-						"    as the site's info card. Retired the old template.",
-						'<span class="prompt">:</span>' + CURSOR)
-				},
-				sessions: [
+				id: "wshm", name: "wshm.kr", panes: [
 					{
-						id: "about", label: "about", status: "run", body: lines(
-							'<span class="prompt">)</span> about',
-							'<span class="c-blue">starlights</span>',
-							'',
-							'  Maker of terminal things — I build tools for running',
-							"  swarms of AI coding agents. You're reading the output",
-							'  of one of them right now.',
-							'',
-							'  <span class="c-dim">stack </span>  electron · xterm.js · node-pty · react',
-							'  <span class="c-dim">os    </span>  windows + wsl, far too many panes',
-							'  <span class="c-dim">now   </span>  shipping <span class="c-green">wshm.kr</span>',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
+						id: "wshm-p1", flex: 1.9, sessions: [
+							{
+								id: "about", label: "about", foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> about',
+									'<span class="c-blue">starlights</span>',
+									'',
+									'  Maker of terminal things — I build tools for running',
+									"  swarms of AI coding agents. You're reading the output",
+									'  of one of them right now.',
+									'',
+									'  <span class="c-dim">stack </span>  electron · xterm.js · node-pty · react',
+									'  <span class="c-dim">os    </span>  windows + wsl, far too many panes',
+									'  <span class="c-dim">now   </span>  shipping <span class="c-green">wshm.kr</span>',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "links", label: "links", foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> links',
+									'',
+									'  <span class="c-dim">github  </span> <a class="tl" href="https://github.com/wshmkr" target="_blank" rel="noopener">[github.com/wshmkr]</a>',
+									'  <span class="c-dim">discord </span> @wshm.kr',
+									'  <span class="c-dim">modrinth</span> <a class="tl" href="https://modrinth.com/user/wshmkr" target="_blank" rel="noopener">[modrinth.com/user/wshmkr]</a>',
+									'',
+									'  Mostly reachable as @wshm.kr.',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "deploy", label: "deploy · pages", unread: true, foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> npm run deploy',
+									'',
+									'<span class="c-dim">&gt; wshm.kr@1.0.0 deploy</span>',
+									'<span class="c-dim">&gt; gh-pages -d .</span>',
+									'',
+									'  <span class="c-dim">Enumerating objects: 14, done.</span>',
+									'  <span class="c-green">✓</span> compiled in 412ms',
+									'  <span class="c-green">✓</span> pushed to origin/gh-pages',
+									'  <span class="c-green">✓</span> live at <a class="tl" href="https://wshm.kr" target="_blank" rel="noopener">https://wshm.kr</a>',
+									'',
+									'Done in 3.1s.',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "wshm-shell", label: "~/wshmkr.github.io", body: shell("~/wshmkr.github.io",
+									'<span class="c-blue">assets/</span>  <span class="c-blue">images/</span>  index.html  CNAME')
+							}
+						]
 					},
 					{
-						id: "links", label: "links", status: "run", body: lines(
-							'<span class="prompt">)</span> links',
-							'',
-							'  <span class="c-dim">github  </span> <a class="tl" href="https://github.com/wshmkr" target="_blank" rel="noopener">[github.com/wshmkr]</a>',
-							'  <span class="c-dim">discord </span> @wshm.kr',
-							'  <span class="c-dim">modrinth</span> <a class="tl" href="https://modrinth.com/user/wshmkr" target="_blank" rel="noopener">[modrinth.com/user/wshmkr]</a>',
-							'',
-							'  Mostly reachable as @wshm.kr.',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
-					},
-					{
-						id: "deploy", label: "deploy · pages", status: "idle", body: lines(
-							'<span class="prompt">)</span> npm run deploy',
-							'',
-							'<span class="c-dim">&gt; wshm.kr@1.0.0 deploy</span>',
-							'<span class="c-dim">&gt; gh-pages -d .</span>',
-							'',
-							'  <span class="c-dim">Enumerating objects: 14, done.</span>',
-							'  <span class="c-dim">Building site…</span>',
-							'  <span class="c-green">✓</span> compiled in 412ms',
-							'  <span class="c-green">✓</span> pushed to origin/gh-pages',
-							'  <span class="c-green">✓</span> live at <a class="tl" href="https://wshm.kr" target="_blank" rel="noopener">https://wshm.kr</a>',
-							'',
-							'Done in 3.1s.',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
+						id: "wshm-p2", flex: 1, sessions: [
+							{
+								id: "wshm-git", label: "wshm.kr: git log", body: lines(
+									'<span class="c-yellow">commit 7e4a9c1b3f8a</span> <span class="c-cyan">(HEAD -&gt; main, origin/main)</span>',
+									'Author: starlights &lt;starlights@wshm.kr&gt;',
+									'Date:   Sun Jun 8 16:20:04 2026 -0400',
+									'',
+									'    feat: blank-slate wshm.kr with animated space background',
+									'',
+									'    Meteor starfield over deep space, with this terminal',
+									"    as the site's info card. Retired the old template.",
+									'<span class="prompt">:</span>' + CUR)
+							}
+						]
 					}
 				]
 			},
 			{
-				id: "astral", name: "astral-terminal", path: "~/dev/astral",
-				bottom: {
-					label: "astral: git log", body: lines(
-						'<span class="c-yellow">commit b0db2f1bb54f</span> <span class="c-cyan">(HEAD -&gt; main)</span>',
-						'Author: starlights &lt;starlights@wshm.kr&gt;',
-						'Date:   Wed Apr 22 19:41:10 2026 -0400',
-						'',
-						'    chore: build and config tidy',
-						'',
-						'    Drop unused esbuild devDep, remove no-op tsconfig',
-						'    options, and tidy the release workflow.',
-						'<span class="prompt">:</span>' + CURSOR)
-				},
-				sessions: [
+				id: "astral", name: "astral-terminal", panes: [
 					{
-						id: "readme", label: "readme", status: "run", body: lines(
-							'<span class="prompt">)</span> cat README.md',
-							'<span class="c-blue">Astral Terminal</span>',
-							'',
-							'  A terminal for running and supervising multiple AI',
-							'  coding agents in parallel — built on Electron,',
-							'  xterm.js, and node-pty.',
-							'',
-							'  First-class Windows + WSL. Split panes, tabs, themes,',
-							'  agent auto-resume, and a notification inbox.',
-							'',
-							'  <span class="c-dim">repo</span>  <a class="tl" href="https://github.com/wshmkr/astral-terminal" target="_blank" rel="noopener">[github.com/wshmkr/astral-terminal]</a>',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
+						id: "astral-p1", flex: 1.9, sessions: [
+							{
+								id: "readme", label: "readme", foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> cat README.md',
+									'<span class="c-blue">Astral Terminal</span>',
+									'',
+									'  A terminal for running and supervising multiple AI',
+									'  coding agents in parallel — built on Electron,',
+									'  xterm.js, and node-pty.',
+									'',
+									'  First-class Windows + WSL. Split panes, tabs, themes,',
+									'  agent auto-resume, and a notification inbox.',
+									'',
+									'  <span class="c-dim">repo</span>  <a class="tl" href="https://github.com/wshmkr/astral-terminal" target="_blank" rel="noopener">[github.com/wshmkr/astral-terminal]</a>',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "dev", label: "npm run dev", unread: true, foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> npm run dev',
+									'',
+									'  <span class="c-magenta">VITE</span> <span class="c-dim">v5  ready in 318 ms</span>',
+									'',
+									'  <span class="c-green">➜</span>  main      <span class="c-dim">compiled in 1.2s</span>',
+									'  <span class="c-green">➜</span>  preload   <span class="c-dim">compiled</span>',
+									'  <span class="c-green">➜</span>  renderer  <span class="c-dim">http://localhost:5173</span>',
+									'  <span class="c-green">✓</span> Astral Terminal window ready',
+									'',
+									'  <span class="c-dim">watching for changes…</span>',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "features", label: "features", unread: true, foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> features',
+									'',
+									'  <span class="c-green">✓</span> Windows + WSL, first class',
+									'  <span class="c-green">✓</span> Split panes, tabs, workspaces',
+									'  <span class="c-green">✓</span> Configurable themes + notifications',
+									'  <span class="c-green">✓</span> Notification inbox, jump-to-unread',
+									'  <span class="c-green">✓</span> Scrollback survives restarts',
+									'  <span class="c-green">✓</span> Agent auto-resume on restart',
+									'  <span class="c-green">✓</span> In-app browser',
+									'  <span class="c-dim">□ Cross-platform (Linux / macOS)</span>',
+									'  <span class="c-dim">□ Scriptable CLI</span>',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							},
+							{
+								id: "astral-shell", label: "~/dev/astral", body: shell("~/dev/astral",
+									'<span class="c-blue">src/</span>  <span class="c-blue">build/</span>  <span class="c-blue">dist/</span>  package.json  README.md')
+							}
+						]
 					},
 					{
-						id: "dev", label: "npm run dev", status: "run", body: lines(
-							'<span class="prompt">)</span> npm run dev',
-							'',
-							'  <span class="c-magenta">VITE</span> <span class="c-dim">v5  ready in 318 ms</span>',
-							'',
-							'  <span class="c-green">➜</span>  main      <span class="c-dim">compiled in 1.2s</span>',
-							'  <span class="c-green">➜</span>  preload   <span class="c-dim">compiled</span>',
-							'  <span class="c-green">➜</span>  renderer  <span class="c-dim">http://localhost:5173</span>',
-							'  <span class="c-green">✓</span> Astral Terminal window ready',
-							'',
-							'  <span class="c-dim">watching for changes…</span>',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
-					},
-					{
-						id: "features", label: "features", status: "idle", body: lines(
-							'<span class="prompt">)</span> features',
-							'',
-							'  <span class="c-green">✓</span> Windows + WSL, first class',
-							'  <span class="c-green">✓</span> Split panes, tabs, workspaces',
-							'  <span class="c-green">✓</span> Configurable themes + notifications',
-							'  <span class="c-green">✓</span> Notification inbox, jump-to-unread',
-							'  <span class="c-green">✓</span> Scrollback survives restarts',
-							'  <span class="c-green">✓</span> Agent auto-resume on restart',
-							'  <span class="c-green">✓</span> In-app browser',
-							'  <span class="c-dim">□ Cross-platform (Linux / macOS)</span>',
-							'  <span class="c-dim">□ Scriptable CLI</span>',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
+						id: "astral-p2", flex: 1, sessions: [
+							{
+								id: "astral-git", label: "astral: git log", body: lines(
+									'<span class="c-yellow">commit b0db2f1bb54f</span> <span class="c-cyan">(HEAD -&gt; main)</span>',
+									'Author: starlights &lt;starlights@wshm.kr&gt;',
+									'Date:   Wed Apr 22 19:41:10 2026 -0400',
+									'',
+									'    chore: build and config tidy',
+									'',
+									'    Drop unused esbuild devDep, remove no-op tsconfig',
+									'    options, and tidy the release workflow.',
+									'<span class="prompt">:</span>' + CUR)
+							}
+						]
 					}
 				]
 			},
 			{
-				id: "mc", name: "minecraft mods", path: "~/dev/mods",
-				bottom: null,
-				sessions: [
+				id: "mc", name: "minecraft mods", panes: [
 					{
-						id: "publish", label: "modrinth publish", status: "idle", body: lines(
-							'<span class="prompt">)</span> modrinth publish',
-							'',
-							'  <span class="c-dim">Packaging project…</span>',
-							'  <span class="c-green">✓</span> built artifact (.jar)',
-							'  <span class="c-green">✓</span> uploaded to Modrinth',
-							'  <span class="c-green">✓</span> live at <a class="tl" href="https://modrinth.com/user/wshmkr" target="_blank" rel="noopener">[modrinth.com/user/wshmkr]</a>',
-							'',
-							'  <span class="c-dim">projects published as @wshmkr.</span>',
-							'',
-							'<span class="prompt">)</span> ' + CURSOR)
+						id: "mc-p1", flex: 1, sessions: [
+							{
+								id: "mc-shell", label: "~/dev/mods", body: shell("~/dev/mods",
+									'<span class="c-blue">fabric-mod/</span>  <span class="c-blue">shared/</span>  gradlew  settings.gradle')
+							},
+							{
+								id: "publish", label: "modrinth publish", unread: true, foot: "? for shortcuts", body: lines(
+									'<span class="prompt">)</span> modrinth publish',
+									'',
+									'  <span class="c-dim">Packaging project…</span>',
+									'  <span class="c-green">✓</span> built artifact (.jar)',
+									'  <span class="c-green">✓</span> uploaded to Modrinth',
+									'  <span class="c-green">✓</span> live at <a class="tl" href="https://modrinth.com/user/wshmkr" target="_blank" rel="noopener">[modrinth.com/user/wshmkr]</a>',
+									'',
+									'  <span class="c-dim">projects published as @wshmkr.</span>',
+									'',
+									'<span class="prompt">)</span> ' + CUR)
+							}
+						]
 					}
 				]
 			}
 		];
 
-		const FOOT = "? for shortcuts";
 		const byId = (id) => WORKSPACES.find((w) => w.id === id);
-		const marker = (status) => status === "run"
-			? '<span class="mk">✳</span>' : '<span class="mk idle">·</span>';
+		const surfacesOf = (ws) => ws.panes.flatMap((p) => p.sessions.map((s) => ({ ...s, paneId: p.id })));
+		const totalUnread = WORKSPACES.reduce((n, ws) => n + surfacesOf(ws).filter((s) => s.unread).length, 0);
 
 		let activeWs = "wshm";
-		const activeSession = {};
+		const activeSurface = {};
+		for (const ws of WORKSPACES) for (const p of ws.panes) activeSurface[p.id] = p.sessions[0].id;
 
 		const el = {
 			sbList: document.getElementById("sbList"),
-			mainTabs: document.getElementById("mainTabs"),
-			mainTerm: document.getElementById("mainTerm"),
-			mainFoot: document.getElementById("mainFoot"),
-			bottomPane: document.getElementById("bottomPane"),
-			bottomTabs: document.getElementById("bottomTabs"),
-			bottomTerm: document.getElementById("bottomTerm"),
-			wsTitle: document.getElementById("wsTitle")
+			paneArea: document.getElementById("paneArea"),
+			wsTitle: document.getElementById("wsTitle"),
+			bellBadge: document.getElementById("bellBadge")
 		};
 
-		function currentSessionId(wsId) {
-			if (!activeSession[wsId]) activeSession[wsId] = byId(wsId).sessions[0].id;
-			return activeSession[wsId];
-		}
+		const icon = (id, cls) => `<svg class="icon ${cls || "i16"}"><use href="#${id}" /></svg>`;
 
 		function renderSidebar() {
-			const curSession = currentSessionId(activeWs);
-			el.sbList.innerHTML = WORKSPACES.map((ws) => {
+			el.sbList.innerHTML = WORKSPACES.map((ws, i) => {
 				const sel = ws.id === activeWs;
-				const items = ws.sessions.map((s) => {
-					const cur = sel && s.id === curSession;
-					return `<button class="item${cur ? " cur" : ""}" data-ws="${ws.id}" data-s="${s.id}">`
-						+ `${marker(s.status)}<span class="it-label">${s.label}</span></button>`;
-				}).join("");
-				return `<div class="ws${sel ? " sel" : ""}">`
-					+ `<button class="ws-name" data-ws="${ws.id}">${ws.name}</button>`
-					+ items + `<div class="path">${ws.path}</div></div>`;
+				const surfaces = surfacesOf(ws);
+				const wsUnread = surfaces.some((s) => s.unread);
+				const showDivider = !sel && WORKSPACES[i + 1]?.id !== activeWs && i < WORKSPACES.length - 1;
+				const rows = surfaces.map((s) =>
+					`<button class="surface${s.unread ? " unread" : ""}" data-ws="${ws.id}" data-pane="${s.paneId}" data-s="${s.id}">${s.label}</button>`
+				).join("");
+				return `<div class="ws${sel ? " sel" : ""}${showDivider ? " div" : ""}">`
+					+ `<button class="ws-name" data-ws="${ws.id}">${wsUnread ? '<span class="dot8"></span>' : ""}<span class="ws-name-txt">${ws.name}</span></button>`
+					+ rows + `</div>`;
 			}).join("");
 		}
 
-		function tabHTML(s, active, container) {
-			return `<button class="tab${active ? " active" : ""}" data-ws="${activeWs}" data-s="${s.id}" data-tabs="${container}">`
-				+ `${marker(s.status)}<span class="t-label">${s.label}</span>`
-				+ `<span class="x" aria-hidden="true">${X_SVG}</span></button>`;
-		}
-
-		function renderMain() {
+		function renderPanes() {
 			const ws = byId(activeWs);
-			const curSession = currentSessionId(activeWs);
-			el.mainTabs.innerHTML = ws.sessions.map((s) => tabHTML(s, s.id === curSession, "main")).join("");
-			const s = ws.sessions.find((x) => x.id === curSession);
-			el.mainTerm.innerHTML = s.body;
-			el.mainFoot.textContent = FOOT;
-		}
-
-		function renderBottom() {
-			const ws = byId(activeWs);
-			if (!ws.bottom) { el.bottomPane.style.display = "none"; return; }
-			el.bottomPane.style.display = "";
-			el.bottomTabs.innerHTML = `<button class="tab active" tabindex="-1">`
-				+ `${marker("run")}<span class="t-label">${ws.bottom.label}</span>`
-				+ `<span class="x" aria-hidden="true">${X_SVG}</span></button>`;
-			el.bottomTerm.innerHTML = ws.bottom.body;
+			el.paneArea.innerHTML = ws.panes.map((pane) => {
+				const cur = activeSurface[pane.id];
+				const tabs = pane.sessions.map((s, i) => {
+					const active = s.id === cur;
+					const next = pane.sessions[i + 1];
+					const div = !active && next && next.id !== cur;
+					return `<button class="tab${active ? " active" : ""}${div ? " div" : ""}" data-pane="${pane.id}" data-s="${s.id}">`
+						+ `${s.unread ? '<span class="dot"></span>' : ""}<span class="t-label">${s.label}</span>`
+						+ `<span class="t-close" aria-hidden="true">${icon("ic-x")}</span></button>`;
+				}).join("");
+				const s = pane.sessions.find((x) => x.id === cur);
+				const foot = s.foot ? `<div class="pane-foot">${s.foot}</div>` : "";
+				return `<div class="pane" style="flex:${pane.flex}">`
+					+ `<div class="tabbar"><div class="tab-scroller">${tabs}</div>`
+					+ `<span class="icobtn tab-add" aria-hidden="true">${icon("ic-add", "i14")}</span>`
+					+ `<div class="tab-spacer"></div>`
+					+ `<div class="tab-actions" aria-hidden="true">`
+					+ `<span class="icobtn">${icon("ic-splith")}</span><span class="icobtn">${icon("ic-splitv")}</span><span class="icobtn">${icon("ic-cclose")}</span>`
+					+ `</div></div>`
+					+ `<pre class="term">${s.body}</pre>${foot}</div>`;
+			}).join("");
 		}
 
 		function render() {
 			el.wsTitle.textContent = byId(activeWs).name;
 			renderSidebar();
-			renderMain();
-			renderBottom();
+			renderPanes();
 		}
 
-		function selectWorkspace(wsId) { activeWs = wsId; currentSessionId(wsId); render(); }
-		function selectSession(wsId, sId) { activeWs = wsId; activeSession[wsId] = sId; render(); }
+		function selectWorkspace(wsId) { activeWs = wsId; render(); }
+		function selectSurface(wsId, paneId, sId) { activeWs = wsId; activeSurface[paneId] = sId; render(); }
 
 		el.sbList.addEventListener("click", (e) => {
-			const item = e.target.closest(".item");
-			if (item) return selectSession(item.dataset.ws, item.dataset.s);
+			const surf = e.target.closest(".surface");
+			if (surf) return selectSurface(surf.dataset.ws, surf.dataset.pane, surf.dataset.s);
 			const name = e.target.closest(".ws-name");
 			if (name) selectWorkspace(name.dataset.ws);
 		});
-		el.mainTabs.addEventListener("click", (e) => {
+		el.paneArea.addEventListener("click", (e) => {
 			const tab = e.target.closest(".tab");
-			if (tab) selectSession(tab.dataset.ws, tab.dataset.s);
+			if (tab) selectSurface(activeWs, tab.dataset.pane, tab.dataset.s);
 		});
 
+		el.bellBadge.textContent = String(totalUnread);
+		el.bellBadge.style.display = totalUnread ? "" : "none";
 		render();
 
 		/* ============ Meteor space background ============ */
